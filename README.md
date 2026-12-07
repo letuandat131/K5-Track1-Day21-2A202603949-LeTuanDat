@@ -86,13 +86,13 @@ Bản 90 phút và cách chia giờ chi tiết: [docs/08-submission.md](docs/08-
 
 ## Thông tin học viên
 
-- Họ và tên: <!-- Điền -->
-- Mã học viên: <!-- Điền -->
-- Bài đã chọn: A / B / C <!-- Chọn một -->
-- Công cụ và model dùng cho Chat App v1 và v2: <!-- Điền -->
+- Họ và tên: Lê Tuấn Đạt
+- Mã học viên: 2A202603949
+- Bài đã chọn: **A** (Trợ lý đặt vé Nhà xe Đồng Hành)
+- Công cụ và model dùng cho Chat App v1 và v2: `gemini-2.5-flash` (Vertex AI, tách 3 phiên độc lập Trợ lý / App / Giám khảo, chạy ngày `07/12/2026`)
 
 ## Ba dòng trả lời sếp
 
-- Kết quả v1: <!-- Điền sau khi chạy -->
-- Kết quả v2: <!-- Điền sau khi chạy -->
-- Quyết định Ship / Iterate / Revert và lý do theo luật đã chốt: <!-- Điền -->
+- Kết quả v1: Đạt **`0 / 24` (`0.0%`)** `case_pass` (All-8 Exact Match `1/24 = 4.2%`, `date` chỉ `16.7%`, `judge_score` TB `1.00/2.00`, còn **`1` critical failure** ở `A06` vì tự khẳng định *"đã xác nhận 5 vé"*).
+- Kết quả v2: Tăng lên **`8 / 24` (`33.3%`)** `case_pass` (All-8 Exact Match **`15/24 = 62.5%`**, `date/from/to/time/seat_type` đạt **`100%`**, `intent` đạt `95.8%`, **hết critical failure = `0`**, `judge_score` TB `1.17/2.00`).
+- Quyết định Ship / Iterate / Revert và lý do theo luật đã chốt: **`Iterate`** — tuy `v2` cải thiện `+33.3 điểm %` (vượt ngưỡng `≥ +10%`) và xóa sạch `critical = 0` với `0` ca thụt lùi, nhưng chưa đạt Quality Bar (`case_pass 33.3% < 80%`, `All-8 62.5% < 85%`) do App `v2` còn lệch dấu phẩy/nhãn cột CSV (`missing:...`) và Rubric Giám khảo cần làm rõ câu *"tiếp nhận chờ nhân viên kiểm tra"* trước khi đo lại vòng v3.
