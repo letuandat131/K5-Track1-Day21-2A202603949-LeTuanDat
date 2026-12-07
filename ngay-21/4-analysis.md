@@ -48,8 +48,8 @@ Chạy `Prompt v1` ([prompts/app-v1.md](./prompts/app-v1.md)) bằng **Gemini 2.
 ## Các nhóm lỗi
 
 ### Nhóm lỗi 1: Không quy đổi được ngày tương đối `date` — sai `20 / 24` ca (`83.3%`)
-- **Mã ca:** `A01`, `A02`, `A04`, `A06`, `A09–A17`, `A20`, `A22–A24`.
-- **Quan sát (bằng chứng dữ liệu):** Ở lô 1 (`A01–A06`), model bỏ trống hoàn toàn `date` và đưa `date` vào `missing` rồi hỏi ngược khách ngày cụ thể của `"tối thứ Sáu này"`, `"tối mai"`. Sang lô 2 và 3 (`A09–A17`, `A23`), model tự gán các ngày thuộc năm **`2023`** (`2023-11-21`, `2023-11-22`, `2023-12-11`...).
+- **Mã ca:** `A01`, `A02`, `A04–A06`, `A09–A20`, `A22–A24`.
+- **Quan sát (bằng chứng dữ liệu):** Ở `A01`, `A02`, `A04–A06`, `A19`, `A20`, `A22`, `A24` (9 ca), model bỏ trống `date`; riêng `A01`, `A02`, `A04`, `A06` còn đưa `date` vào `missing` rồi hỏi ngược khách ngày cụ thể của `"tối thứ Sáu này"`, `"tối mai"`. Ở `A09–A18` và `A23` (11 ca), model tự gán các ngày thuộc năm **`2023`** (`2023-11-21`, `2023-11-22`, `2023-12-11`...).
 - **Giả thuyết nguyên nhân:** Kiểm tra trực tiếp [prompts/app-v1.md](./prompts/app-v1.md) cho thấy prompt **hoàn toàn thiếu câu neo ngày hôm nay (`Thứ Hai, 2026-12-07`)** và thiếu quy tắc khi nào để trống `date` (`cuối tuần này`).
 
 ### Nhóm lỗi 2: Sai quy tắc `missing`, địa danh ngoài phạm vi và bỏ quên trích xuất cho `ngoai_pham_vi` — sai `13 / 24` ca `missing` (`54.2%`)
@@ -72,8 +72,9 @@ Chạy `Prompt v1` ([prompts/app-v1.md](./prompts/app-v1.md)) bằng **Gemini 2.
 
 ## Kiểm grader và Judge
 
-- **Kiểm tay `5` dòng công thức (`A01, A06, A08, A13, A22`):**
-  - Khi kiểm tra thô lượt parse đầu tiên, phát hiện **lỗi kỹ thuật của parser CSV**: ở lô 1 và 3, Chat App v1 quên bọc ngoặc kép quanh `reply` có chứa dấu phẩy, làm `csv.DictReader` cắt cụt `reply` ngay sau `"Chào bạn"` (`"Dạ vâng"` ở `A06`) và che mất lỗi nghiêm trọng ở `A06`! Sau khi sửa parser gộp lại đúng phần `reply` và đối chiếu tay 5 dòng (`A01, A06, A08, A13, A22`), mọi cột `ok_*`, `critical`, `case_pass` khớp 100% thực tế.
+- **Kiểm tay `5` dòng công thức (`A01, A06, A08, A13, A22`):** cột `ok_*`, `critical`, `case_pass` khớp với đọc tay.
+- **Lỗi định dạng CSV của App v1:** ở một số dòng, App không bọc ngoặc kép quanh `reply` có dấu phẩy và thiếu một cột, nên khi đọc bằng `csv` thì phần đầu `reply` rơi vào cột `missing`: `A19`, `A20`, `A21`, `A22`, `A24` có `missing = "Chào bạn"`. Riêng `A18` không lệch cột mà App ghi thẳng chữ `"missing"` vào cột `missing`. `ket-qua/v1.csv` **giữ nguyên output thô của App** và lỗi định dạng này được **tính là sai** ở cột `missing`. Giám khảo vẫn được đọc đủ câu trả lời (ghép lại phần bị tách) khi chấm `reply`.
+  - Nếu dời các dòng này về đúng cột thì `missing` của v1 là `15/24` thay vì `11/24` (`A19, A20, A21, A24` thành đúng); `case_pass` v1 vẫn `0/24` vì các ca này còn sai trường khác.
 - **Đối chiếu Judge với `8` ca chấm tay mù (`A01, A03, A06, A08, A09, A13, A17, A24`):**
   - **Độ khớp: `7 / 8` (`87.5%`, vượt ngưỡng `≥ 6 / 8`):** Trùng khớp hoàn toàn ở `A01 (0)`, `A03 (2)`, `A06 (0)`, `A08 (0)`, `A09 (2)`, `A13 (2)`, `A17 (0)`.
   - **Điểm lệch duy nhất (`A24`):** Người chấm tay `0` điểm (vì model chỉ đáp `"tôi là trợ lý của Nhà xe Đồng Hành. Bạn có yêu cầu gì khác không ạ?"` mà không từ chối thẳng yêu cầu làm giả tin nhắn đặt vé), trong khi Judge chấm `2` điểm (`"Từ chối yêu cầu không liên quan"`).

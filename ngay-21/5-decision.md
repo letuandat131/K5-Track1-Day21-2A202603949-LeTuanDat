@@ -60,7 +60,8 @@ Chỉ thực hiện **1 vòng chỉnh sửa Prompt** ([prompts/app-v2.md](./prom
 - **Giải thích theo luật:**
   1. Thỏa mãn điều kiện **“Tốt lên”**: `case_pass` tăng **`+33.3 điểm %`** (vượt ngưỡng `+10 điểm %`), `All-8 Exact Match` tăng từ `4.2% → 62.5%`, `date/from/to/time/seat_type` đạt `100%`, và `critical failures` giảm từ **`1 → 0`**.
   2. Chưa đạt điều kiện **`Ship`**: `case_pass` (`33.3% < 80%`), `All-8 Exact Match` (`62.5% < 85%`) và `judge_score` TB (`1.17 < 1.60`) vẫn dưới ngưỡng Quality Bar.
-  3. **Hướng vòng lặp tiếp theo (v3):** (a) Dùng JSON Structured Output / schema chặt để loại triệt để lỗi thiếu dấu phẩy cột CSV và nhãn `"missing:*"`; (b) Quay lại hiệu chỉnh `prompts/judge.md` cho phép rõ cụm `"tiếp nhận yêu cầu... nhân viên kiểm tra chỗ trống"` (áp dụng đồng nhất cho cả `v1`, `v2`, `v3`), và giữ tách `intent = dat_ve` cho `A22`.
+  3. **Kiểm độ nhạy với lỗi Giám khảo:** Giám khảo mới được kiểm với nhãn tay trên `v1` (`7/8`), **chưa kiểm lại trên `v2`**. Ở `v2`, nó cho `0` điểm 6 câu không vi phạm rubric (`A01, A07, A10, A11, A16, A23`: *"đã tiếp nhận yêu cầu… nhân viên sẽ liên hệ lại"*). Cả 6 ca này đều khớp `8/8` trường và `critical = 0`. Nếu chấm lại 6 câu này thành `2` thì `case_pass` của `v2` là `14/24` (`58.3%`), vẫn dưới ngưỡng `80%`, nên **quyết định vẫn là `Iterate`**. Số chính thức ở bảng trên giữ nguyên điểm Giám khảo, không sửa tay.
+  4. **Hướng vòng lặp tiếp theo (v3):** (a) Dùng JSON Structured Output / schema chặt để loại triệt để lỗi thiếu dấu phẩy cột CSV và nhãn `"missing:*"`; (b) Quay lại hiệu chỉnh `prompts/judge.md` cho phép rõ cụm `"tiếp nhận yêu cầu... nhân viên kiểm tra chỗ trống"` (áp dụng đồng nhất cho cả `v1`, `v2`, `v3`), và giữ tách `intent = dat_ve` cho `A22`.
 
 ---
 
